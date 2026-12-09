@@ -78,15 +78,15 @@ jobs:
             echo "Clé de signature OK."
           fi
           # L'APK pour GitHub/Obtainium, et le bundle (.aab) demandé par Google Play.
-          ./gradlew assembleRelease bundleRelease --stacktrace
+          ./gradlew assembleGithubRelease bundlePlayRelease --stacktrace
 
       - name: Renommer l'APK
         run: |
           mkdir -p dist
           # Nom fixe : https://github.com/SickB0oy/radio-onde/releases/latest/download/RadioOnde.apk
           # télécharge toujours la dernière version.
-          cp app/build/outputs/apk/release/*.apk dist/RadioOnde.apk
-          cp app/build/outputs/bundle/release/*.aab dist/RadioOnde.aab
+          cp app/build/outputs/apk/github/release/*.apk dist/RadioOnde.apk
+          cp app/build/outputs/bundle/playRelease/*.aab dist/RadioOnde.aab
 
       - name: Mettre l'APK à disposition
         uses: actions/upload-artifact@v4

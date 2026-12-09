@@ -116,6 +116,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val onde = app as OndeApp
     val engine = onde.engine
     val library = onde.library
+    val updater = onde.updater
     val player = engine.state
     val libraryData = library.data
     private val recommender = Recommender(onde.api)

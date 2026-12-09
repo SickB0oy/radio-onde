@@ -65,6 +65,12 @@ app/src/main/java/app/onde/radio/
 - Android Auto, widget, réveil radio, minuteur de veille.
 - Polices Space Grotesk / Inter de la maquette (à placer dans `res/font`).
 
+## Mises à jour
+
+L'APK de GitHub vérifie les nouvelles versions à chaque ouverture et propose de les installer
+en un toucher (Android demande une fois l'autorisation d'installer des applis pour Radio Onde).
+La version Google Play (`play`) n'a pas cette fonction : c'est le Store qui la met à jour.
+
 ## Licence
 
 Radio Onde est un logiciel libre publié sous licence [GPL-3.0](LICENSE) :

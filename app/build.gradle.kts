@@ -13,8 +13,8 @@ android {
         applicationId = "app.onde.radio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.9.6"
+        versionCode = 39
+        versionName = "0.9.7"
     }
 
     // Clé de signature fixe, fournie par les secrets GitHub KEYSTORE_BASE64 et KEYSTORE_PASSWORD
@@ -31,6 +31,22 @@ android {
                 keyAlias = "radioonde"
                 keyPassword = keystorePassword
             }
+        }
+    }
+
+    // Deux distributions :
+    //  - « github » : l'APK de GitHub/Obtainium, qui sait se mettre à jour toute seule ;
+    //  - « play » : le bundle pour Google Play, sans mise à jour intégrée (c'est le Store qui s'en charge,
+    //    et Google interdit l'autorisation d'installer des applis aux applis dont ce n'est pas le métier).
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
         }
     }
 
@@ -56,6 +72,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     lint {
         // Media3 marque une partie de son API comme « instable » : on l'utilise volontairement.

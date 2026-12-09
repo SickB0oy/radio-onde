@@ -5,6 +5,7 @@ import app.onde.radio.alarm.AlarmScheduler
 import app.onde.radio.data.LibraryStore
 import app.onde.radio.data.RadioBrowserApi
 import app.onde.radio.player.PlaybackEngine
+import app.onde.radio.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +26,8 @@ class OndeApp : Application() {
         private set
     lateinit var engine: PlaybackEngine
         private set
+    lateinit var updater: Updater
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -37,6 +40,7 @@ class OndeApp : Application() {
         api = RadioBrowserApi(http)
         library = LibraryStore(File(filesDir, "library.json"), appScope)
         engine = PlaybackEngine(this, http, api, library)
+        updater = Updater(this, http, appScope)
         // Le réveil est reprogrammé à chaque démarrage (après une mise à jour de l'appli, par exemple).
         AlarmScheduler.schedule(this, library.data.value.alarm)
         // Adresses à jour pour les favoris (au plus une fois par jour, en arrière-plan).

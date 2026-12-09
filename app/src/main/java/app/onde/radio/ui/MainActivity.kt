@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.onde.radio.player.PlayerUiState
@@ -128,6 +129,13 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
     val overlayOpen = aboutOpen || zappingOpen || playerOpen || searchOpen
     LaunchedEffect(Unit) { vm.engine.onAppOpened() }
 
+    // Mise à jour (version GitHub) : vérifiée à chaque ouverture de l'appli.
+    LaunchedEffect(Unit) { vm.updater.check() }
+    LifecycleResumeEffect(Unit) {
+        vm.updater.onResume()
+        onPauseOrDispose { }
+    }
+
     BackHandler(enabled = overlayOpen || tab != Tab.Home) {
         if (overlayOpen) closeOverlays() else tab = Tab.Home
     }
@@ -139,6 +147,7 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
             Column(Modifier.background(Onde.Ink).navigationBarsPadding()) {
                 // Sur le globe, la fiche de la station fait déjà office de mini-lecteur.
                 val globeShown = tab == Tab.Globe && !overlayOpen
+                if (!overlayOpen) UpdateBanner(vm.updater)
                 if (player.station != null && !playerOpen && !searchOpen && !zappingOpen && !globeShown) {
                     MiniPlayer(
                         state = player,
