@@ -65,7 +65,7 @@ private const val AUTHOR_URL = "https://github.com/SickB0oy"
 private const val REPO_URL = "https://github.com/SickB0oy/radio-onde"
 
 @Composable
-fun AboutScreen(vm: MainViewModel, onClose: () -> Unit) {
+fun AboutScreen(vm: MainViewModel, onClose: (() -> Unit)? = null) {
     val context = LocalContext.current
     val library by vm.libraryData.collectAsStateWithLifecycle()
     val version = remember {
@@ -82,7 +82,7 @@ fun AboutScreen(vm: MainViewModel, onClose: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Réglages", modifier = Modifier.weight(1f), fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            CircleIconButton(Icons.Rounded.Close, "Fermer", onClose)
+            if (onClose != null) CircleIconButton(Icons.Rounded.Close, "Fermer", onClose)
         }
 
         // ------------------------------------------------------------ Son

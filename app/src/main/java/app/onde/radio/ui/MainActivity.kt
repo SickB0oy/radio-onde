@@ -30,11 +30,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
@@ -86,8 +86,8 @@ class MainActivity : ComponentActivity() {
 enum class Tab(val label: String, val icon: ImageVector, val activeIcon: ImageVector) {
     Home("Accueil", Icons.Outlined.Home, Icons.Rounded.Home),
     Globe("Globe", Icons.Outlined.Public, Icons.Rounded.Public),
-    History("Historique", Icons.Outlined.History, Icons.Rounded.History),
-    Favorites("Favoris", Icons.Outlined.FavoriteBorder, Icons.Rounded.Favorite),
+    MyRadio("Ma radio", Icons.Outlined.FavoriteBorder, Icons.Rounded.Favorite),
+    Settings("Réglages", Icons.Outlined.Settings, Icons.Rounded.Settings),
 }
 
 @Composable
@@ -97,13 +97,10 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
     val library by vm.libraryData.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
-    var aboutOpen by rememberSaveable { mutableStateOf(false) }
-    var zappingOpen by rememberSaveable { mutableStateOf(false) }
+    var myRadioPart by rememberSaveable { mutableStateOf(MyRadioPart.Stations) }
     // Le lecteur s'ouvre par-dessus l'onglet en cours (en touchant le mini-lecteur).
     var playerOpen by rememberSaveable { mutableStateOf(false) }
     val closeOverlays = {
-        aboutOpen = false
-        zappingOpen = false
         playerOpen = false
         searchOpen = false
     }
@@ -126,7 +123,7 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
         }
     }
 
-    val overlayOpen = aboutOpen || zappingOpen || playerOpen || searchOpen
+    val overlayOpen = playerOpen || searchOpen
     LaunchedEffect(Unit) { vm.engine.onAppOpened() }
 
     // Mise à jour (version GitHub) : vérifiée à chaque ouverture de l'appli.
@@ -148,7 +145,7 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
                 // Sur le globe, la fiche de la station fait déjà office de mini-lecteur.
                 val globeShown = tab == Tab.Globe && !overlayOpen
                 if (!overlayOpen) UpdateBanner(vm.updater)
-                if (player.station != null && !playerOpen && !searchOpen && !zappingOpen && !globeShown) {
+                if (player.station != null && !playerOpen && !searchOpen && !globeShown) {
                     MiniPlayer(
                         state = player,
                         onOpen = {
@@ -174,8 +171,6 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                aboutOpen -> AboutScreen(vm = vm, onClose = { aboutOpen = false })
-                zappingOpen -> ZappingScreen(vm = vm, onClose = { zappingOpen = false })
                 playerOpen -> PlayerScreen(
                     state = player,
                     isFavorite = player.station?.let { s -> library.favorites.any { it.uuid == s.uuid } } == true,
@@ -184,7 +179,8 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
                     onBack = { playerOpen = false },
                     onOpenHistory = {
                         playerOpen = false
-                        tab = Tab.History
+                        myRadioPart = MyRadioPart.Titles
+                        tab = Tab.MyRadio
                     },
                 )
                 searchOpen -> SearchScreen(
@@ -196,23 +192,18 @@ fun OndeRoot(vm: MainViewModel = viewModel()) {
                     },
                     onClose = { searchOpen = false },
                 )
-                tab == Tab.Home -> HomeScreen(
-                    vm = vm,
-                    onPlay = vm::play,
-                    onSettings = { aboutOpen = true },
-                    onZapping = { zappingOpen = true },
-                )
+                tab == Tab.Home -> HomeScreen(vm = vm, onPlay = vm::play)
                 tab == Tab.Globe -> GlobeScreen(vm = vm, onClose = null, onOpenPlayer = { playerOpen = true })
-                tab == Tab.History -> HistoryScreen(
+                tab == Tab.MyRadio -> MyRadioScreen(
                     library = library,
-                    onToggleSaved = vm.library::toggleSaved,
-                )
-                else -> FavoritesScreen(
-                    library = library,
+                    part = myRadioPart,
+                    onPart = { myRadioPart = it },
                     onPlay = vm::play,
                     // La station est ajoutée aux favoris et lancée aussitôt : on entend tout de suite si l'adresse marche.
                     onAddCustom = { name, url -> vm.play(vm.library.addCustomStation(name, url)) },
+                    onToggleSaved = vm.library::toggleSaved,
                 )
+                else -> AboutScreen(vm = vm)
             }
         }
     }

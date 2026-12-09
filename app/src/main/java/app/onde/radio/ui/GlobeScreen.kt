@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -676,6 +677,24 @@ fun GlobeScreen(vm: MainViewModel, onClose: (() -> Unit)?, onOpenPlayer: () -> U
                         color = Onde.Muted,
                     )
                 }
+                // Au hasard : une station populaire d'un autre pays, et le globe s'y envole.
+                if (!searchOpen && points.isNotEmpty()) CircleIconButton(
+                    icon = Icons.Rounded.Shuffle,
+                    contentDescription = "Une station au hasard",
+                    onClick = {
+                        val here = player.station?.countryCode
+                        val pool = points.take(800)
+                        val pick = pool.filter { it.station.countryCode != here && it.station.uuid != player.station?.uuid }
+                            .ifEmpty { pool }
+                            .randomOrNull()
+                        if (pick != null) {
+                            selected = pick.station
+                            vm.play(pick.station)
+                            flyTo(pick.latDeg, pick.lonDeg, DETAIL_ZOOM)
+                        }
+                    },
+                    tint = Onde.Accent,
+                )
                 CircleIconButton(
                     icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
                     contentDescription = if (searchOpen) "Fermer la recherche" else "Chercher un lieu ou une station",

@@ -52,7 +52,8 @@ data class HomeState(
     val otherTags: List<Tag> = emptyList(),
     val otherTagsLoading: Boolean = false,
     val otherTagsError: String? = null,
-    val openedTag: String? = null,
+    /** Style ouvert dans « Tous les genres » : clé d'un style ou « tag:<étiquette> ». */
+    val openedGenre: String? = null,
 )
 
 data class GlobeState(
@@ -222,17 +223,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         when (key) {
             Genres.FOR_YOU -> Unit
             Genres.OTHERS -> {
-                val tag = _home.value.openedTag
-                if (tag != null) loadGenre("tag:$tag") else loadOtherTags()
+                val opened = _home.value.openedGenre
+                if (opened != null) loadGenre(opened) else loadOtherTags()
             }
             else -> loadGenre(key)
         }
     }
 
-    /** Onglet « Autres genres » : ouvre un genre de l'annuaire, ou revient à la liste (null). */
-    fun openTag(tag: String?) {
-        _home.update { it.copy(openedTag = tag) }
-        if (tag != null) loadGenre("tag:$tag") else loadOtherTags()
+    /** Onglet « Tous les genres » : ouvre un style (clé ou « tag:<étiquette> »), ou revient à la liste (null). */
+    fun openGenre(key: String?) {
+        _home.update { it.copy(openedGenre = key) }
+        if (key != null) loadGenre(key) else loadOtherTags()
     }
 
     fun loadGenre(key: String, force: Boolean = false) {
@@ -316,25 +317,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateAlarm(transform: (AlarmSettings) -> AlarmSettings) {
         library.updateAlarm(transform)
         AlarmScheduler.schedule(getApplication(), library.data.value.alarm)
-    }
-
-    // ---------------------------------------------------------------- Zapping
-
-    /** Les stations de l'onglet affiché, mélangées, pour le Zapping. */
-    fun zapStations(): List<Station> {
-        val h = _home.value
-        val list = when (h.selectedGenre) {
-            Genres.FOR_YOU -> h.reco.map { it.station } + h.trends
-            Genres.OTHERS -> h.openedTag?.let { h.genres["tag:$it"]?.stations }.orEmpty()
-            else -> h.genres[h.selectedGenre]?.stations.orEmpty()
-        }
-        return list.distinctBy { it.uuid }.shuffled()
-    }
-
-    fun zapTitle(): String = when (val key = _home.value.selectedGenre) {
-        Genres.FOR_YOU -> "Pour toi"
-        Genres.OTHERS -> _home.value.openedTag?.replaceFirstChar(Char::uppercase) ?: "Autres genres"
-        else -> Genres.find(key)?.label ?: "Zapping"
     }
 
     // ---------------------------------------------------------------- Globe

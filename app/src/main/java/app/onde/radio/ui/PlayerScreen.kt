@@ -276,7 +276,7 @@ fun PlayerScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text("Historique", fontSize = 13.sp, color = Onde.Accent, fontWeight = FontWeight.SemiBold)
+                Text("Mes titres", fontSize = 13.sp, color = Onde.Accent, fontWeight = FontWeight.SemiBold)
             }
         }
     }

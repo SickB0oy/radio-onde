@@ -2,6 +2,8 @@ package app.onde.radio.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +21,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -58,13 +59,11 @@ fun countryName(code: String): String =
 fun HomeScreen(
     vm: MainViewModel,
     onPlay: (Station) -> Unit,
-    onSettings: () -> Unit,
-    onZapping: () -> Unit,
 ) {
     val home by vm.home.collectAsStateWithLifecycle()
     var showCountries by remember { mutableStateOf(false) }
     val tabs = remember {
-        listOf(Genres.FOR_YOU to "Pour toi") + Genres.ALL.map { it.key to it.label } + (Genres.OTHERS to "Autres genres")
+        listOf(Genres.FOR_YOU to "Pour toi") + Genres.ALL.map { it.key to it.label } + (Genres.OTHERS to "Tous les genres")
     }
     val tabsState = rememberLazyListState()
     // Garde l'onglet choisi visible.
@@ -88,10 +87,6 @@ fun HomeScreen(
                 Column(Modifier.weight(1f)) {
                     Text(greeting, fontSize = 13.sp, color = Onde.Muted)
                     Text("Radio Onde", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircleIconButton(Icons.Rounded.Shuffle, "Zapping", onZapping, tint = Onde.Accent)
-                    CircleIconButton(Icons.Rounded.Settings, "Réglages et à propos", onSettings)
                 }
             }
         }
@@ -236,26 +231,36 @@ private fun LazyListScope.genreStations(
 }
 
 /** Onglet « Autres genres » : tous les genres de l'annuaire, puis les stations de celui qu'on ouvre. */
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.otherGenres(
     home: HomeState,
     vm: MainViewModel,
     onPlay: (Station) -> Unit,
     onChangeCountry: () -> Unit,
 ) {
-    val opened = home.openedTag
+    val opened = home.openedGenre
     if (opened != null) {
         item(key = "back-to-tags") {
-            TextButton(onClick = { vm.openTag(null) }, contentPadding = PaddingValues(0.dp)) {
+            TextButton(onClick = { vm.openGenre(null) }, contentPadding = PaddingValues(0.dp)) {
                 Text("← Tous les genres", color = Onde.Accent, fontSize = 14.sp)
             }
         }
-        genreStations("tag:$opened", home, vm, onPlay, onChangeCountry)
+        genreStations(opened, home, vm, onPlay, onChangeCountry)
         return
+    }
+    item(key = "more-title") { SectionTitle("Plus de styles") }
+    item(key = "more-styles") {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Genres.MORE.forEach { g -> Pill(g.label, selected = false) { vm.openGenre(g.key) } }
+        }
     }
     item(key = "others-title") {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SectionTitle("Tous les genres")
-            Text("Tous les styles de l'annuaire Radio-Browser, des plus fournis aux plus rares", fontSize = 12.sp, color = Onde.Muted)
+            SectionTitle("Dans l'annuaire")
+            Text("Tous les autres styles de Radio-Browser, des plus fournis aux plus rares", fontSize = 12.sp, color = Onde.Muted)
         }
     }
     when {
@@ -266,7 +271,7 @@ private fun LazyListScope.otherGenres(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable { vm.openTag(tag.name) }
+                .clickable { vm.openGenre("tag:" + tag.name) }
                 .padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

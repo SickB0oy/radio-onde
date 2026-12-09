@@ -49,6 +49,7 @@ private val FILTERS = listOf("Aujourd'hui", "Cette semaine", "Enregistrés")
 fun HistoryScreen(
     library: LibraryData,
     onToggleSaved: (Long) -> Unit,
+    header: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -71,12 +72,7 @@ fun HistoryScreen(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        item {
-            Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Historique", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("Tous les titres entendus, sur toutes tes stations", fontSize = 13.sp, color = Onde.Muted)
-            }
-        }
+        item(key = "header") { header() }
         item {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 14.dp),

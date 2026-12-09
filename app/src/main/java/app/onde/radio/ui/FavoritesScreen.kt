@@ -43,6 +43,7 @@ fun FavoritesScreen(
     library: LibraryData,
     onPlay: (Station) -> Unit,
     onAddCustom: (name: String, url: String) -> Unit,
+    header: @Composable () -> Unit,
 ) {
     var showAdd by rememberSaveable { mutableStateOf(false) }
 
@@ -50,9 +51,7 @@ fun FavoritesScreen(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        item {
-            Text("Favoris", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 12.dp))
-        }
+        item(key = "header") { header() }
         if (library.favorites.isEmpty()) {
             item {
                 EmptyMessage("Aucun favori", "Touche le cœur dans le lecteur pour garder une station ici.")
