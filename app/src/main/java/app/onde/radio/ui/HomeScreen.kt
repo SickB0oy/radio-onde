@@ -64,7 +64,7 @@ fun HomeScreen(
     val home by vm.home.collectAsStateWithLifecycle()
     var showCountries by remember { mutableStateOf(false) }
     val tabs = remember {
-        listOf(Genres.FOR_YOU to "Pour toi", Genres.OTHERS to "Styles musicaux")
+        listOf(Genres.FOR_YOU to "Pour toi", Genres.OTHERS to "Styles")
     }
     val tabsState = rememberLazyListState()
     // Retour : d'un style ouvert vers la grille des styles.
@@ -245,7 +245,7 @@ private fun LazyListScope.otherGenres(
     if (opened != null) {
         item(key = "back-to-tags") {
             TextButton(onClick = { vm.openGenre(null) }, contentPadding = PaddingValues(0.dp)) {
-                Text("← Styles musicaux", color = Onde.Accent, fontSize = 14.sp)
+                Text("← Styles", color = Onde.Accent, fontSize = 14.sp)
             }
         }
         genreStations(opened, home, vm, onPlay, onChangeCountry)
