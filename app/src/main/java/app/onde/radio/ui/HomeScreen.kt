@@ -1,5 +1,6 @@
 package app.onde.radio.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -63,9 +64,11 @@ fun HomeScreen(
     val home by vm.home.collectAsStateWithLifecycle()
     var showCountries by remember { mutableStateOf(false) }
     val tabs = remember {
-        listOf(Genres.FOR_YOU to "Pour toi") + Genres.ALL.map { it.key to it.label } + (Genres.OTHERS to "Tous les genres")
+        listOf(Genres.FOR_YOU to "Pour toi", Genres.OTHERS to "Styles musicaux")
     }
     val tabsState = rememberLazyListState()
+    // Retour : d'un style ouvert vers la grille des styles.
+    BackHandler(enabled = home.selectedGenre == Genres.OTHERS && home.openedGenre != null) { vm.openGenre(null) }
     // Garde l'onglet choisi visible.
     LaunchedEffect(home.selectedGenre) {
         val i = tabs.indexOfFirst { it.first == home.selectedGenre }
@@ -242,19 +245,24 @@ private fun LazyListScope.otherGenres(
     if (opened != null) {
         item(key = "back-to-tags") {
             TextButton(onClick = { vm.openGenre(null) }, contentPadding = PaddingValues(0.dp)) {
-                Text("← Tous les genres", color = Onde.Accent, fontSize = 14.sp)
+                Text("← Styles musicaux", color = Onde.Accent, fontSize = 14.sp)
             }
         }
         genreStations(opened, home, vm, onPlay, onChangeCountry)
         return
     }
-    item(key = "more-title") { SectionTitle("Plus de styles") }
-    item(key = "more-styles") {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Genres.MORE.forEach { g -> Pill(g.label, selected = false) { vm.openGenre(g.key) } }
+    // Tous les styles en pastilles : d'abord les grands, puis les autres.
+    listOf("Les grands styles" to Genres.ALL, "Plus de styles" to Genres.MORE).forEach { (title, list) ->
+        item(key = "styles-$title") {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                SectionTitle(title)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    list.forEach { g -> Pill(g.label, selected = false) { vm.openGenre(g.key) } }
+                }
+            }
         }
     }
     item(key = "others-title") {
