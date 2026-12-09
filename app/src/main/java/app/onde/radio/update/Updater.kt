@@ -108,7 +108,10 @@ class Updater(private val context: Context, private val http: OkHttpClient, priv
         if (release.draft || release.prerelease) return@withContext null
         val version = release.tag_name.removePrefix("v").trim()
         if (!isNewer(version, BuildConfig.VERSION_NAME)) return@withContext null
-        val apk = release.assets.firstOrNull { it.name == APK_NAME } ?: return@withContext null
+        // Sécurité : on n'accepte qu'un fichier publié dans les versions officielles du dépôt.
+        val apk = release.assets.firstOrNull {
+            it.name == APK_NAME && it.browser_download_url.startsWith("https://github.com/$REPO/releases/download/")
+        } ?: return@withContext null
         UpdateState.Available(version, apk.browser_download_url, apk.size, cleanNotes(release.body))
     }
 
@@ -124,6 +127,14 @@ class Updater(private val context: Context, private val http: OkHttpClient, priv
             _state.value = UpdateState.Downloading(update.version, 0f)
             try {
                 val file = download(update)
+                if (!isGenuine(file)) {
+                    file.delete()
+                    _state.value = UpdateState.Failed(
+                        "Le fichier téléchargé n'est pas signé par Radio Onde : installation annulée.",
+                        null,
+                    )
+                    return@launch
+                }
                 _state.value = UpdateState.Installing(update.version)
                 withContext(Dispatchers.IO) { commit(file) }
             } catch (e: Exception) {
@@ -197,6 +208,26 @@ class Updater(private val context: Context, private val http: OkHttpClient, priv
         }
         if (!part.renameTo(target)) throw IOException("Écriture impossible")
         target
+    }
+
+    /**
+     * Le fichier est bien Radio Onde, signé avec la même clé que l'appli installée.
+     * (Android le vérifie aussi à l'installation ; on refuse plus tôt, avec un message clair.)
+     */
+    private suspend fun isGenuine(file: File): Boolean = withContext(Dispatchers.IO) {
+        val pm = context.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES else 0
+        val archive = pm.getPackageArchiveInfo(file.path, flags) ?: return@withContext false
+        if (archive.packageName != context.packageName) return@withContext false
+        if (Build.VERSION.SDK_INT < 28) return@withContext true
+        fun signers(info: android.content.pm.PackageInfo?): Set<String>? =
+            info?.signingInfo?.apkContentsSigners?.map { sig ->
+                sig.toByteArray().joinToString("") { "%02x".format(it) }
+            }?.toSet()?.takeIf { it.isNotEmpty() }
+        val theirs = signers(archive)
+        val ours = signers(pm.getPackageInfo(context.packageName, flags))
+        // Certificat illisible sur ce téléphone : Android fera de toute façon la vérification.
+        theirs == null || ours == null || theirs == ours
     }
 
     /** Confie l'APK à l'installateur d'Android, qui demande confirmation à l'utilisateur. */

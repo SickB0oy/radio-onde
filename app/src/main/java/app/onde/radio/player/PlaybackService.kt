@@ -94,11 +94,8 @@ class PlaybackService : MediaLibraryService() {
 
         private fun playItems(items: List<MediaItem>, index: Int) {
             val item = items.getOrNull(index) ?: items.firstOrNull() ?: return
-            val uuid = stationUuid(item.mediaId)
-            if (uuid == null) {
-                super.setMediaItems(items.toMutableList(), index.coerceAtLeast(0), 0)
-                return
-            }
+            // Seules les stations sont acceptées (voir onAddMediaItems).
+            val uuid = stationUuid(item.mediaId) ?: return
             scope.launch {
                 val station = known[uuid]
                     ?: app.library.data.value.let { d -> (d.favorites + d.recent).firstOrNull { it.uuid == uuid } }
@@ -169,17 +166,22 @@ class PlaybackService : MediaLibraryService() {
             LibraryResult.ofItemList(stations.map(::stationItem), params)
         }
 
-        /** Les éléments choisis dans la voiture n'ont pas d'adresse : on leur en donne une factice. */
+        /**
+         * Les éléments choisis dans la voiture n'ont pas d'adresse : on leur en donne une factice.
+         * Sécurité : la session est ouverte aux autres applis (Android Auto, Bluetooth, montres…).
+         * On ignore toute adresse qu'elles fournissent et on ne garde que les stations reconnues,
+         * pour qu'aucune appli ne puisse faire jouer un flux de son choix sous le nom de Radio Onde.
+         */
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> =
             Futures.immediateFuture(
-                mediaItems.map { item ->
-                    if (item.localConfiguration != null) item
-                    else item.buildUpon().setUri(Uri.parse("onde://${item.mediaId}")).build()
-                }.toMutableList()
+                mediaItems
+                    .filter { stationUuid(it.mediaId) != null }
+                    .map { it.buildUpon().setUri(Uri.parse("onde://${it.mediaId}")).build() }
+                    .toMutableList()
             )
 
         /** « Reprendre la lecture » depuis la voiture ou le Bluetooth : la dernière station écoutée. */
