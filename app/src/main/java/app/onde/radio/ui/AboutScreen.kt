@@ -94,6 +94,18 @@ fun AboutScreen(vm: MainViewModel, onClose: (() -> Unit)? = null) {
                 checked = library.volumeLeveling,
                 onChange = vm.engine::setVolumeLeveling,
             )
+            val eq by vm.engine.eq.collectAsStateWithLifecycle()
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Onde.Surface2)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text("Égaliseur", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                EqPicker(eq, vm.engine::setEqPreset)
+            }
             SwitchRow(
                 title = "Lecture à l'ouverture",
                 body = "Relance automatiquement la dernière station écoutée dès que tu ouvres l'appli. " +

@@ -3,6 +3,7 @@ Radio Onde réunit des dizaines de milliers de radios du monde entier dans une a
 EXPLORER
 • Le globe des radios : fais tourner la Terre, zoome sur un pays et touche un point pour écouter la station qui s'y trouve.
 • Des dizaines de styles musicaux : pop, rock, jazz, électro, classique, chanson française, années 80, infos, sport…
+• Égaliseur automatique : voix claire pour les infos, basses pour le hip-hop et l'électro, selon la station.
 • Au hasard : un toucher sur le globe t'emmène vers une station populaire d'un autre pays.
 • Les tendances de ton pays et des suggestions selon tes écoutes.
 • Une recherche dans tout l'annuaire, et l'ajout d'une station par son adresse.

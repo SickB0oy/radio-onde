@@ -6,6 +6,7 @@ Appli radio gratuite, sans pub ni pistage, qui va plus loin que les autres :
 
 - **Pause du direct** : en pause, la suite est mise de côté en mémoire pour reprendre là où tu t'étais arrêté,
   puis « +30 s » ou « Revenir au direct » pour rattraper. Pendant l'écoute, rien n'est gardé, et rien n'est écrit sur le téléphone.
+- **Égaliseur** : Normal, Basses, Voix claire, Aigus, Doux, ou Auto qui choisit selon le style de la station (voix claire pour les infos, basses pour le hip-hop et l'électro).
 - **Au hasard** : sur le globe, un toucher fait voyager vers une station populaire d'un autre pays.
 - **Globe des radios** : une Terre en 3D où chaque point est une station ; on touche un point pour l'écouter.
 - **Volume égalisé** : toutes les stations sonnent à peu près aussi fort.

@@ -120,6 +120,27 @@ class PlaybackEngine(
         }
     }
 
+    /** Égaliseur : le réglage choisi, et celui réellement appliqué (différent en mode Auto). */
+    data class EqStatus(val choice: EqPreset, val active: EqPreset)
+
+    private val equalizer = EqualizerAudioProcessor()
+    private val _eq = MutableStateFlow(EqPreset.of(library.data.value.eqPreset).let { EqStatus(it, effectiveEq(it, null)) })
+    val eq: StateFlow<EqStatus> = _eq.asStateFlow()
+
+    private fun effectiveEq(choice: EqPreset, station: Station?) =
+        if (choice == EqPreset.AUTO) EqPreset.auto(station) else choice
+
+    private fun applyEq(choice: EqPreset = _eq.value.choice, station: Station? = _state.value.station) {
+        val active = effectiveEq(choice, station)
+        equalizer.setPreset(active)
+        _eq.value = EqStatus(choice, active)
+    }
+
+    fun setEqPreset(preset: EqPreset) {
+        library.setEqPreset(preset.name)
+        applyEq(choice = preset)
+    }
+
     /** Volume égalisé entre les stations. */
     private val leveler = LevelingAudioProcessor().apply { enabled = library.data.value.volumeLeveling }
 
@@ -131,7 +152,7 @@ class PlaybackEngine(
         ): AudioSink = DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(false)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-            .setAudioProcessors(arrayOf(leveler))
+            .setAudioProcessors(arrayOf(equalizer, leveler))
             .build()
     }
 
@@ -228,6 +249,7 @@ class PlaybackEngine(
             pausedSince = 0L
             currentDirect = null
             _state.value = PlayerUiState(station = station, isBuffering = true, sleepEndMs = _state.value.sleepEndMs)
+            applyEq(station = station)
             library.onStationPlayed(station)
             if (!station.isCustom) scope.launch { api.countClick(station.uuid) }
 

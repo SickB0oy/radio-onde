@@ -37,6 +37,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -72,6 +73,9 @@ fun PlayerScreen(
     val context = LocalContext.current
     val current = state.current
     var showSleepTimer by remember { mutableStateOf(false) }
+    var showEq by remember { mutableStateOf(false) }
+    val eq by engine.eq.collectAsStateWithLifecycle()
+    if (showEq) EqDialog(eq, engine::setEqPreset) { showEq = false }
 
     if (showSleepTimer) {
         SleepTimerDialog(
@@ -229,6 +233,8 @@ fun PlayerScreen(
                 tint = if (state.sleepEndMs > 0) Onde.Accent else Onde.Text,
             )
         }
+
+        EqChip(eq, onClick = { showEq = true }, modifier = Modifier.align(Alignment.CenterHorizontally))
 
         if (state.sleepEndMs > 0) {
             // Le compte à rebours se met à jour tout seul, sans dépendre du reste de l'écran.

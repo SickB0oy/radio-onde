@@ -3,6 +3,7 @@ Radio Onde brings tens of thousands of radio stations from all over the world in
 EXPLORE
 • The radio globe: spin the Earth, zoom in on a country and tap a dot to listen to the station located there.
 • Dozens of music styles: pop, rock, jazz, electronic, classical, 80s, news, sport…
+• Automatic equalizer: clear voices for news, more bass for hip-hop and electro, depending on the station.
 • Random: one tap on the globe flies you to a popular station in another country.
 • Trending stations in your country and suggestions based on what you listen to.
 • Search the whole directory, or add a station by its stream address.
